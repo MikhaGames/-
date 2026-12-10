@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CryptoFarm Story</title><style>
+*{box-sizing:border-box;user-select:none}body{margin:0;background:#0b1120;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;background:#1e293b;font-size:12px;font-weight:700;gap:4px}.top b{color:#fbbf24}#ic{color:#38bdf8}
+.sub{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#0f172a;border-bottom:1px solid #1e293b;font-size:11px;gap:6px}
+button{background:#10b981;color:#042f2e;border:0;padding:6px 8px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px}button:disabled{background:#334155;color:#64748b}
+.bl{background:#3b82f6;color:#fff}.vt{background:#8b5cf6;color:#fff}.rd{background:#ef4444;color:#fff}.gd{background:#f59e0b;color:#000}
+svg{width:100%;height:35vh;background:#070b14;display:block}.tabs{display:flex;background:#1e293b}
+.tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:700;color:#94a3b8;cursor:pointer}.tab.a{color:#38bdf8;border-bottom:2px solid #38bdf8}
+.box{flex:1;overflow-y:auto;padding:8px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}
+.card{background:#1e293b;padding:8px;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:12px}
+.msg{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#ef4444;padding:5px 12px;border-radius:14px;font-size:12px;font-weight:700;display:none;z-index:30}
+.mod{position:fixed;inset:0;background:rgba(7,11,20,.94);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.mb{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;max-height:85vh;overflow-y:auto}
+.mb input,.mb textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;user-select:text}
+.lrow{display:flex;justify-content:space-between;padding:7px 9px;background:#0f172a;border-radius:6px;font-size:12px;border:1px solid #334155}
+@keyframes sp{to{transform:rotate(360deg)}}.fan{transform-box:fill-box;transform-origin:center;animation:sp var(--s,1s) linear infinite}
+</style></head><body><div class="msg" id="msg"></div>
+<div class="mod" id="au" style="display:flex"><div class="mb"><h3 style="margin:0;color:#38bdf8">Аккаунт майнера</h3><input id="un" placeholder="Никнейм"><input id="up" type="password" placeholder="Пароль"><div style="display:flex;gap:6px"><button style="flex:1" onclick="auth(0)">Войти</button><button class="bl" style="flex:1" onclick="auth(1)">Регистрация</button></div><textarea id="icp" rows="2" placeholder="Код переноса"></textarea><div style="display:flex;gap:6px"><button class="vt" style="flex:1" onclick="imp()">По коду</button><button class="rd" id="exb" style="display:none" onclick="out()">Выйти</button></div></div></div>
+<div class="mod" id="ldm"><div class="mb"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;color:#fbbf24">🏆 Лидеры фермы</h3><button class="rd" onclick="ldm.style.display='none'">✕</button></div><div id="ldl" style="display:flex;flex-direction:column;gap:5px">Загрузка...</div><button class="bl" onclick="syncAll(1)">Обновить рейтинг</button></div></div>
+<div class="top"><div><b id="bl">0.0500</b> BTC (<span id="ic">0.0000</span>/с)</div><div style="display:flex;gap:4px"><button class="gd" onclick="openTop()">🏆 Топ</button><button class="vt" id="al" onclick="oac()">Акк</button><button class="bl" onclick="document.documentElement.requestFullscreen?.()">⛶</button></div></div>
+<div class="sub"><div>Ранг: <b id="rk" style="color:#38bdf8">Новичок</b> (<span id="rm">x1</span>)</div><div id="mkt" style="color:#10b981;font-weight:700">Рынок: Норма</div><button onclick="tapMine()">⚡ Клик</button></div>
+<svg id="sv" viewBox="0 0 800 320"></svg>
+<div class="tabs"><div class="tab a" onclick="st(0)">Карты</div><div class="tab" onclick="st(1)">Карьера и Разгон</div><div class="tab" onclick="st(2)">Охлад и Моды</div></div>
+<div class="box" id="b0"><div class="grid" id="gl"></div></div>
+<div class="box" id="b1" style="display:none"><div class="card" style="margin-bottom:8px;border:1px solid #38bdf8"><div id="stDesc" style="font-weight:700;color:#38bdf8">Этап 1</div><div id="stGoal" style="color:#94a3b8">Цель: открыть карту</div><button class="gd" id="lvlBtn" onclick="nextLvl()" disabled>🚀 Новый уровень</button></div><div class="card" style="margin-bottom:8px"><div>Разгон: <b id="ov" style="color:#f87171">100%</b> (Взрыв <span id="mt">115</span>°C) • Охлад: <b id="cl">12</b>°</div><input type="range" min="50" max="400" value="100" id="or" oninput="oc=+this.value;ov.textContent=oc+'%';rf()"></div><div class="card" style="flex-direction:row;align-items:center"><div>Слоты: <b id="sc">2/8</b></div><button id="bs" onclick="ads()">+ Слот</button></div></div>
+<div class="box" id="b2" style="display:none"><div class="grid" id="ml"></div></div>
+<script>
+const BLOB="01a26176-3953-7559-b2ec-478b3043d210",S=String.fromCharCode(47),API="https:"+S+S+"jsonblob.com"+S+"api"+S+"jsonBlob"+S+BLOB;
+const LVL=[
+  {n:"1. Балкон школьника",m:1,maxG:1,goal:"Купи GTT 750 Ti",cost:.25},
+  {n:"2. Гаражный кооператив",m:2,maxG:3,goal:"Купи GTT 1060",cost:1.5},
+  {n:"3. Подвал хрущёвки",m:4,maxG:5,goal:"Купи HTX 2080 Ti",cost:25},
+  {n:"4. Аренда ангара",m:8,maxG:7,goal:"Купи HTX 3090",cost:300},
+  {n:"5. Своя ГЭС в Сибири",m:16,maxG:9,goal:"Купи HTX 5090 Ti",cost:4500},
+  {n:"6. Квантовый Олигарх",m:35,maxG:10,goal:"Максимальный уровень!",cost:0}
+];
+const G=[["Voodo 3000",.0005,4,.02,"#64748b"],["GTT 750 Ti",.003,10,.12,"#0284c7"],["RXX 480",.007,16,.32,"#dc2626"],["GTT 1060",.015,21,.75,"#16a34a"],["GTT 1080 Ti",.05,34,2.8,"#15803d"],["HTX 2080 Ti",.2,58,13,"#059669"],["HTX 3080",.6,88,42,"#0d9488"],["HTX 3090",1.9,138,160,"#7c3aed"],["HTX 4090",8.5,245,800,"#9333ea"],["HTX 5090 Ti",22,360,2400,"#f59e0b"],["Quatro H100",55,520,6500,"#ec4899"]];
+const U=[["Вентилятор +15°",.08,15,0],["Кондей +65°",1.8,65,0],["Водянка +260°",28,260,0],["Иммерсия +1100°",420,1100,0],["Крио-Азот +3500°",3200,3500,0],["Жидк. металл (-25% тепла)",.6,0,0],["BIOS (+40% BTC)",12,0,0],["Страховка взрыва",45,0,0],["Прокладки (135°C)",150,0,0]];
+let usr=null,pwd="",bal=.05,ms=2,oc=100,lv=0,bestG=0,mktM=1,mktT=0,sl=[{g:0,t:30},{g:null,t:25}],db=[],svT=0,ldT=0;
+const xy=[[40,30],[410,30],[40,102],[410,102],[40,174],[410,174],[40,246],[410,246]];
+const tip=(t,c="#ef4444")=>{msg.textContent=t;msg.style.background=c;msg.style.display="block";clearTimeout(msg._t);msg._t=setTimeout(()=>msg.style.display="none",2300)};
+const st=n=>[0,1,2].forEach(i=>{document.querySelectorAll(".tab")[i].classList.toggle("a",i===n);document.getElementById("b"+i).style.display=i===n?"block":"none"});
+const cool=()=>12+U.reduce((a,u)=>a+(u[3]?u[2]:0),0),scost=()=>+(0.15*Math.pow(3.2,ms-2)).toFixed(3);
+const pk=()=>({u:usr,p:pwd,b:+bal.toFixed(4),m:ms,o:oc,l:lv,bg:bestG,s:sl,up:U.map(u=>u[3])});
+const upk=d=>{usr=d.u;pwd=d.p||"";bal=d.b;ms=d.m;oc=d.o;lv=d.l||0;bestG=d.bg||0;sl=d.s;U.forEach((u,i)=>u[3]=(d.up&&d.up[i])?1:0);or.value=oc;ov.textContent=oc+"%"};
+const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",usr.toLowerCase())}};
+function enter(m){al.textContent="👤 "+usr;au.style.display="none";exb.style.display="block";ru();rf();syncAll(0);if(m)tip(m,"#10b981")}
+async function getCloud(){if(!BLOB||BLOB.includes("ВСТАВЬ"))return null;try{let r=await fetch(API,{headers:{"Accept":"application/json"}});if(!r.ok)return null;let d=await r.json();return(d&&typeof d==="object")?d:{}}catch(e){return null}}
+async function auth(reg){
+  const n=un.value.trim(),p=up.value.trim();if(!n||!p)return tip("Введи ник и пароль!");
+  const k=n.toLowerCase();tip("Связь с облаком...","#3b82f6");
+  let cloud=await getCloud(),pl=(cloud&&cloud.players)?cloud.players:{},loc=localStorage.getItem("cf_"+k),rec=pl[k]||(loc?JSON.parse(loc):null);
+  if(reg){if(rec)return tip("Ник занят! Нажми «Войти»");usr=n;pwd=p;bal=.05;ms=2;oc=100;lv=0;bestG=0;sl=[{g:0,t:30},{g:null,t:25}];U.forEach(u=>u[3]=0);sav();enter("Создан: "+n);}
+  else{if(!rec)return tip("Не найден! Нажми «Регистрация»");if(rec.p&&rec.p!==p)return tip("Неверный пароль!");upk(rec);sav();enter("Привет, "+usr+"!");}
+}
+function out(){sav();syncAll(0);usr=null;localStorage.removeItem("cf_cur");exb.style.display="none";al.textContent="Акк";icp.value="";tip("Выход выполнен","#3b82f6")}
+function oac(){if(usr){icp.value=btoa(unescape(encodeURIComponent(JSON.stringify(pk()))));un.value=usr;up.value=pwd}au.style.display="flex"}
+function imp(){try{const d=JSON.parse(decodeURIComponent(escape(atob(icp.value.trim()))));if(!d.u)throw 0;upk(d);sav();enter("Восстановлено: "+usr)}catch(e){tip("Ошибка кода!")}}
+async function syncAll(show){
+  let cloud=await getCloud();
+  if(cloud===null){if(show)ldl.innerHTML="<div style='color:#f87171;font-size:12px'>Нет ответа от jsonblob.com. Проверь интернет!</div>";return}
+  if(!cloud.players)cloud.players={};
+  if(usr){cloud.players[usr.toLowerCase()]=pk();try{await fetch(API,{method:"PUT",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(cloud)})}catch(e){}}
+  if(show){
+    const arr=Object.values(cloud.players).filter(x=>x&&x.u).sort((a,b)=>b.b-a.b).slice(0,15);
+    ldl.innerHTML=arr.length?arr.map((x,i)=>`<div class="lrow" style="${x.u===usr?'border-color:#fbbf24':''}"><span><b>#${i+1}</b> ${x.u} <small style="color:#94a3b8">(Ур.${(x.l||0)+1})</small></span><b style="color:#fbbf24">${x.b} BTC</b></div>`).join(""):"Пока пусто";
+  }
+}
+function openTop(){ldm.style.display="flex";ldl.textContent="Загрузка...";syncAll(1)}
+function tapMine(){bal+=.0015*LVL[lv].m*mktM;bl.textContent=bal.toFixed(4)}
+function nextLvl(){
+  const L=LVL[lv];if(lv>=LVL.length-1||bestG<L.maxG||bal<L.cost)return;
+  lv++;bal=.05*LVL[lv].m;ms=2;oc=100;or.value=100;ov.textContent="100%";sl=[{g:0,t:30},{g:null,t:25}];U.forEach(u=>u[3]=0);
+  sav();syncAll(0);ru();rf();tip("Новый уровень: "+LVL[lv].n+"!","#f59e0b");
+}
+function ads(){if(ms<8&&bal>=scost()){bal-=scost();ms++;sl.push({g:null,t:25});sav();ru();rf()}}
+function byg(i){if(i>LVL[lv].maxG)return tip("Открой новый уровень!");if(bal<G[i][3])return;let k=sl.findIndex(s=>s.g===null);if(k<0){let m=0;sl.forEach((s,j)=>{if(s.g<sl[m].g)m=j});if(sl[m].g>=i)return tip("Купи слот!");k=m}bal-=G[i][3];sl[k]={g:i,t:35};if(i>bestG)bestG=i;sav();ru();rf()}
+function byu(i){if(!U[i][3]&&bal>=U[i][1]){bal-=U[i][1];U[i][3]=1;sav();ru()}}
+function boom(k){const p=xy[k],g=G[sl[k].g],ls=+(Math.max(.01,bal*(U[7][3]?.05:.15))).toFixed(3);bal=Math.max(0,bal-ls);tip(`ВЗРЫВ ${g[0]}! -${ls} BTC`);for(let i=0;i<18;i++){const a=Math.random()*6.28,v=2+Math.random()*7;db.push({x:p[0]+170,y:p[1]+28,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:0,vr:(Math.random()-.5)*25,c:[g[4],"#ef4444","#fbbf24","#94a3b8"][i%4],l:1})}sl[k]={g:null,t:25};sav();ru();rf();}
+function rf(){const spd=Math.max(.12,1.1-(oc-50)/380).toFixed(2)+"s";let h=`<rect x="18" y="12" width="764" height="296" rx="10" fill="#0f172a" stroke="#334155"/>`;for(let i=0;i<8;i++){const [x,y]=xy[i];if(i>=ms){h+=`<rect x="${x}" y="${y}" width="350" height="58" rx="8" fill="#0b1120" stroke="#1e293b" stroke-dasharray="5"/>`;continue}const s=sl[i];if(s.g===null){h+=`<rect x="${x}" y="${y}" width="350" height="58" rx="8" fill="#111827" stroke="#334155"/><text x="${x+175}" y="${y+33}" fill="#64748b" font-size="13" text-anchor="middle">Слот #${i+1}</text>`;continue}const g=G[s.g];h+=`<rect x="${x}" y="${y}" width="350" height="58" rx="8" fill="#1e293b" stroke="${g[4]}" stroke-width="2"/><rect x="${x+6}" y="${y+6}" width="8" height="46" rx="3" fill="${g[4]}"/>`;[0,1,2].forEach(f=>{const cx=x+42+f*46,cy=y+29;h+=`<circle cx="${cx}" cy="${cy}" r="18" fill="#090d16" stroke="#475569"/><g class="fan" style="--s:${spd}"><path d="M${cx} ${cy-15}L${cx+5} ${cy}L${cx-5} ${cy}ZM${cx} ${cy+15}L${cx+5} ${cy}L${cx-5} ${cy}ZM${cx-15} ${cy}L${cx} ${cy+5}L${cx} ${cy-5}ZM${cx+15} ${cy}L${cx} ${cy+5}L${cx} ${cy-5}Z" fill="#94a3b8"/></g><circle cx="${cx}" cy="${cy}" r="4" fill="${g[4]}"/>`});h+=`<text x="${x+172}" y="${y+25}" fill="#fff" font-size="13" font-weight="700">${g[0]}</text><text id="t${i}" x="${x+172}" y="${y+44}" fill="#38bdf8" font-size="12" font-weight="700">${s.t.toFixed(1)}°C</text>`;}sv.innerHTML=h+`<g id="dl"></g>`;}
+function ru(){
+  const L=LVL[lv];bl.textContent=bal.toFixed(4);cl.textContent=cool();sc.textContent=ms+"/8";mt.textContent=U[8][3]?135:115;
+  rk.textContent=L.n;rm.textContent="x"+L.m;stDesc.textContent=L.n+" (Бонус дохода x"+L.m+")";
+  stGoal.textContent=lv<LVL.length-1?`Цель: ${L.goal} и накопить ${L.cost} BTC`:"Ты прошёл всю карьеру!";
+  lvlBtn.textContent=lv<LVL.length-1?`🚀 Перейти (${L.cost} BTC)`:"Макс. ранг";
+  lvlBtn.disabled=lv>=LVL.length-1||bestG<L.maxG||bal<L.cost;
+  bs.textContent=ms>=8?"Макс":scost()+" BTC";bs.disabled=ms>=8||bal<scost();
+  gl.innerHTML=G.map((g,i)=>{const lk=i>L.maxG;return `<div class="card" style="${lk?'opacity:.45':''}"><div><b style="color:${g[4]}">${g[0]}</b><br>${lk?'🔒 Нужен след. уровень':'+'+(g[1]*L.m).toFixed(4)+' BTC/с • '+g[2]+'°'}</div><button onclick="byg(${i})" ${lk||bal<g[3]?"disabled":""}>${lk?'Закрыто':g[3]+' BTC'}</button></div>`}).join("");
+  ml.innerHTML=U.map((u,i)=>`<div class="card"><div><b>${u[0]}</b></div><button onclick="byu(${i})" ${u[3]||bal<u[1]?"disabled":""}>${u[3]?"Куплено":u[1]+" BTC"}</button></div>`).join("");
+}
+setInterval(()=>{
+  if(!usr)return;
+  if(++mktT>=125){mktT=0;const r=Math.random();if(r<.35){mktM=3;mkt.textContent="🚀 ПАМП x3!";mkt.style.color="#fbbf24"}else if(r<.6){mktM=.5;mkt.textContent="❄️ Криптозима x0.5";mkt.style.color="#38bdf8"}else{mktM=1;mkt.textContent="Рынок: Норма";mkt.style.color="#10b981"}}
+  let inc=0,act=sl.filter(s=>s.g!==null).length,cp=act?cool()/act:0,rm=(oc/100)*LVL[lv].m*mktM*(U[6][3]?1.4:1),hm=Math.pow(oc/100,1.7)*(U[5][3]?.75:1),lim=U[8][3]?135:115;
+  for(let i=0;i<ms;i++){let s=sl[i];if(s.g===null)continue;let g=G[s.g];inc+=g[1]*rm;bal+=g[1]*rm*.2;s.t=Math.max(25,s.t+(g[2]*hm-cp)*.2);let el=document.getElementById("t"+i);if(el){el.textContent=s.t.toFixed(1)+"°C";el.setAttribute("fill",s.t>85?"#f87171":"#38bdf8")}if(s.t>=lim){boom(i);break}}
+  bl.textContent=bal.toFixed(4);ic.textContent=inc.toFixed(4);
+  const L=LVL[lv];lvlBtn.disabled=lv>=LVL.length-1||bestG<L.maxG||bal<L.cost;
+  document.querySelectorAll("#gl button,#ml button").forEach(b=>{let v=parseFloat(b.textContent);if(!isNaN(v))b.disabled=bal<v});
+  if(++svT>=10){svT=0;sav()}if(++ldT>=40){ldT=0;syncAll(0)}
+},200);
+function loop(){const dl=document.getElementById("dl");if(dl&&db.length){dl.innerHTML=db.map(d=>{d.x+=d.vx;d.y+=d.vy;d.vy+=.35;d.r+=d.vr;d.l-=.02;return d.l>0?`<rect x="${d.x}" y="${d.y}" width="10" height="6" fill="${d.c}" opacity="${d.l}" transform="rotate(${d.r} ${d.x} ${d.y})"/>`:""}).join("");db=db.filter(d=>d.l>0)}requestAnimationFrame(loop)}
+window.addEventListener("pagehide",()=>{sav();syncAll(0)});
+const cur=localStorage.getItem("cf_cur");if(cur&&localStorage.getItem("cf_"+cur)){upk(JSON.parse(localStorage.getItem("cf_"+cur)));enter()}else{ru();rf()}loop();
+</script></body></html>
