@@ -24,3 +24,40 @@ input,textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #475569
 <div class="box" id="b0"><div class="grid" id="gl"></div></div>
 <div class="box" id="b1" style="display:none"><div class="card" style="margin-bottom:8px;border:1px solid #38bdf8"><div id="stDesc" style="font-weight:700;color:#38bdf8">Этап 1</div><div id="stGoal" style="color:#94a3b8">Цель: открыть карту</div><button class="gd" id="lvlBtn" onclick="nextLvl()" disabled>🚀 Новый уровень</button></div><div class="card" style="margin-bottom:8px"><div>🎁 Промокод на крипту</div><div style="display:flex;gap:6px"><input id="prmIn" placeholder="Введи код..."><button class="vt" onclick="usePromo()">Ввод</button></div></div><div class="card" style="margin-bottom:8px"><div>Разгон: <b id="ov" style="color:#f87171">100%</b> (Взрыв <span id="mt">115</span>°C) • Охлад: <b id="cl">12</b>°</div><input type="range" min="50" max="400" value="100" id="or" oninput="oc=+this.value;ov.textContent=oc+'%';rf()"></div><div class="card" style="flex-direction:row;align-items:center"><div>Слоты: <b id="sc">2/8</b></div><button id="bs" onclick="ads()">+ Слот</button></div></div>
 <div class="box" id="b2" style="display:none"><div class="grid" id="ml"></div></div>
+<script>
+const BLOB="01a26176-3953-7559-b2ec-478b3043d210",S=String.fromCharCode(47),API="https:"+S+S+"jsonblob.com"+S+"api"+S+"jsonBlob"+S+BLOB;
+const PROMOS={START:.25,MINER2026:2.5,MIKHAGAMES:15,QUATRO:250,OLIGARCH:5000};
+const LVL=[{n:"1. Балкон школьника",m:1,maxG:1,goal:"Купи GTT 750 Ti",cost:.25},{n:"2. Гаражный кооператив",m:2,maxG:3,goal:"Купи GTT 1060",cost:1.5},{n:"3. Подвал хрущёвки",m:4,maxG:5,goal:"Купи HTX 2080 Ti",cost:25},{n:"4. Аренда ангара",m:8,maxG:7,goal:"Купи HTX 3090",cost:300},{n:"5. Своя ГЭС в Сибири",m:16,maxG:9,goal:"Купи HTX 5090 Ti",cost:4500},{n:"6. Квантовый Олигарх",m:35,maxG:10,goal:"Максимальный уровень!",cost:0}];
+const G=[["Voodo 3000",.0005,4,.02,"#64748b"],["GTT 750 Ti",.003,10,.12,"#0284c7"],["RXX 480",.007,16,.32,"#dc2626"],["GTT 1060",.015,21,.75,"#16a34a"],["GTT 1080 Ti",.05,34,2.8,"#15803d"],["HTX 2080 Ti",.2,58,13,"#059669"],["HTX 3080",.6,88,42,"#0d9488"],["HTX 3090",1.9,138,160,"#7c3aed"],["HTX 4090",8.5,245,800,"#9333ea"],["HTX 5090 Ti",22,360,2400,"#f59e0b"],["Quatro H100",55,520,6500,"#ec4899"]];
+const U=[["Вентилятор +15°",.08,15,0],["Кондей +65°",1.8,65,0],["Водянка +260°",28,260,0],["Иммерсия +1100°",420,1100,0],["Крио-Азот +3500°",3200,3500,0],["Жидк. металл (-25% тепла)",.6,0,0],["BIOS (+40% BTC)",12,0,0],["Страховка взрыва",45,0,0],["Прокладки (135°C)",150,0,0]];
+let usr=null,pwd="",bal=.05,ms=2,oc=100,lv=0,bestG=0,mktM=1,mktT=0,sl=[{g:0,t:30},{g:null,t:25}],usedP=[],db=[],svT=0,ldT=0;
+const xy=[[40,30],[410,30],[40,102],[410,102],[40,174],[410,174],[40,246],[410,246]];
+const tip=(t,c="#ef4444")=>{const m=document.getElementById("msg");m.textContent=t;m.style.background=c;m.style.display="block";clearTimeout(m._t);m._t=setTimeout(()=>m.style.display="none",2300)};
+const st=n=>[0,1,2].forEach(i=>{document.querySelectorAll(".tab")[i].classList.toggle("a",i===n);document.getElementById("b"+i).style.display=i===n?"block":"none"});
+const cool=()=>12+U.reduce((a,u)=>a+(u[3]?u[2]:0),0),scost=()=>+(0.15*Math.pow(3.2,ms-2)).toFixed(3);
+const pk=()=>({u:usr,p:pwd,b:+bal.toFixed(4),m:ms,o:oc,l:lv,bg:bestG,s:sl,up:U.map(u=>u[3]),pr:usedP});
+const upk=d=>{usr=d.u;pwd=d.p||"";bal=d.b;ms=d.m;oc=d.o;lv=d.l||0;bestG=d.bg||0;sl=d.s;usedP=d.pr||[];U.forEach((u,i)=>u[3]=(d.up&&d.up[i])?1:0);document.getElementById("or").value=oc;document.getElementById("ov").textContent=oc+"%"};
+const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",usr.toLowerCase())}};
+function enter(m){document.getElementById("al").textContent="👤 "+usr;document.getElementById("au").style.display="none";document.getElementById("exb").style.display="block";ru();rf();syncAll(0);if(m)tip(m,"#10b981")}
+async function getCloud(){try{const c=new AbortController();setTimeout(()=>c.abort(),3500);let r=await fetch(API+"?t="+Date.now(),{signal:c.signal,cache:"no-store",headers:{"Accept":"application/json"}});if(!r.ok)return null;let d=await r.json();return(d&&typeof d==="object")?d:{}}catch(e){return null}}
+function auth(reg){
+  const n=document.getElementById("un").value.trim(),p=document.getElementById("up").value.trim();
+  if(!n||!p)return tip("Введи ник и пароль!");
+  const k=n.toLowerCase(),loc=localStorage.getItem("cf_"+k),rec=loc?JSON.parse(loc):null;
+  if(reg){
+    if(rec)return tip("Ник занят! Нажми «Войти»");
+    usr=n;pwd=p;bal=.05;ms=2;oc=100;lv=0;bestG=0;sl=[{g:0,t:30},{g:null,t:25}];usedP=[];U.forEach(u=>u[3]=0);
+    sav();enter("Создан: "+n);
+  }else{
+    if(rec){if(rec.p&&rec.p!==p)return tip("Неверный пароль!");upk(rec);sav();enter("Привет, "+usr+"!");}
+    else{tip("Ищем в облаке...","#3b82f6");getCloud().then(cl=>{const cr=cl&&cl.players&&cl.players[k];if(!cr)return tip("Не найден! Нажми «Регистрация»");if(cr.p&&cr.p!==p)return tip("Неверный пароль!");upk(cr);sav();enter("Загружен: "+usr)})}
+  }
+}
+function usePromo(){
+  const inp=document.getElementById("prmIn"),code=inp.value.trim().toUpperCase();
+  if(!code)return tip("Введи промокод!");
+  if(!PROMOS[code])return tip("Неверный промокод!");
+  if(usedP.includes(code))return tip("Ты уже активировал этот код!");
+  usedP.push(code);bal+=PROMOS[code];inp.value="";
+  sav();syncAll(0);ru();tip(`Промокод ${code}: +${PROMOS[code]} BTC!`,"#10b981");
+}
