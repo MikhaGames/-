@@ -43,9 +43,16 @@ const st=n=>[0,1,2].forEach(i=>{document.querySelectorAll(".tab")[i].classList.t
 const cool=()=>12+U.reduce((a,u)=>a+(u[3]?u[2]:0),0),scost=()=>+(0.15*Math.pow(3.2,ms-2)).toFixed(3);
 const pk=()=>({u:usr,p:pwd,b:+bal.toFixed(4),m:ms,o:oc,l:lv,bg:bestG,s:sl,up:U.map(u=>u[3])});
 const upk=d=>{usr=d.u;pwd=d.p||"";bal=d.b;ms=d.m;oc=d.o;lv=d.l||0;bestG=d.bg||0;sl=d.s;U.forEach((u,i)=>u[3]=(d.up&&d.up[i])?1:0);or.value=oc;ov.textContent=oc+"%"};
-const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",usr.toLowerCase())}};
-function enter(m){al.textContent="👤 "+usr;au.style.display="none";exb.style.display="block";ru();rf();syncAll(0);if(m)tip(m,"#10b981")}
-async function getCloud(){if(!BLOB||BLOB.includes("ВСТАВЬ"))return null;try{let r=await fetch(API,{headers:{"Accept":"application/json"}});if(!r.ok)return null;let d=await r.json();return(d&&typeof d==="object")?d:{}}catch(e){return null}}
+const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",function enter(m){al.textContent="👤 "+usr;au.style.display="none";exb.style.display="block";ru();rf();syncAll(0);if(m)tip(m,"#10b981")}
+async function getCloud(){
+  if(!BLOB||BLOB.includes("ВСТАВЬ"))return null;
+  try{
+    let r=await fetch(API+"?t="+Date.now(),{cache:"no-store",headers:{"Accept":"application/json"}});
+    if(!r.ok)return null;
+    let d=await r.json();
+    return(d&&typeof d==="object")?d:{};
+  }catch(e){return null}
+}
 async function auth(reg){
   const n=un.value.trim(),p=up.value.trim();if(!n||!p)return tip("Введи ник и пароль!");
   const k=n.toLowerCase();tip("Связь с облаком...","#3b82f6");
@@ -58,12 +65,19 @@ function oac(){if(usr){icp.value=btoa(unescape(encodeURIComponent(JSON.stringify
 function imp(){try{const d=JSON.parse(decodeURIComponent(escape(atob(icp.value.trim()))));if(!d.u)throw 0;upk(d);sav();enter("Восстановлено: "+usr)}catch(e){tip("Ошибка кода!")}}
 async function syncAll(show){
   let cloud=await getCloud();
-  if(cloud===null){if(show)ldl.innerHTML="<div style='color:#f87171;font-size:12px'>Нет ответа от jsonblob.com. Проверь интернет!</div>";return}
+  if(cloud===null){if(show)ldl.innerHTML="<div style='color:#f87171;font-size:12px'>Нет ответа от сервера. Проверь интернет!</div>";return}
   if(!cloud.players)cloud.players={};
-  if(usr){cloud.players[usr.toLowerCase()]=pk();try{await fetch(API,{method:"PUT",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(cloud)})}catch(e){}}
+  if(usr){
+    const myKey=usr.toLowerCase();
+    const myData=pk();
+    if(!cloud.players[myKey] || myData.b >= cloud.players[myKey].b || myData.l > (cloud.players[myKey].l||0)){
+      cloud.players[myKey]=myData;
+      try{await fetch(API,{method:"PUT",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(cloud)})}catch(e){}
+    }
+  }
   if(show){
-    const arr=Object.values(cloud.players).filter(x=>x&&x.u).sort((a,b)=>b.b-a.b).slice(0,15);
-    ldl.innerHTML=arr.length?arr.map((x,i)=>`<div class="lrow" style="${x.u===usr?'border-color:#fbbf24':''}"><span><b>#${i+1}</b> ${x.u} <small style="color:#94a3b8">(Ур.${(x.l||0)+1})</small></span><b style="color:#fbbf24">${x.b} BTC</b></div>`).join(""):"Пока пусто";
+    const arr=Object.values(cloud.players).filter(x=>x&&x.u).sort((a,b)=>(b.l-a.l)||(b.b-a.b)).slice(0,20);
+    ldl.innerHTML=arr.length?arr.map((x,i)=>`<div class="lrow" style="${x.u===usr?'border-color:#fbbf24':''}"><span><b>#${i+1}</b> ${x.u} <small style="color:#94a3b8">(Ур.${(x.l||0)+1})</small></span><b style="color:#fbbf24">${x.b} BTC</b></div>`).join(""):"Пока никого нет";
   }
 }
 function openTop(){ldm.style.display="flex";ldl.textContent="Загрузка...";syncAll(1)}
@@ -71,8 +85,8 @@ function tapMine(){bal+=.0015*LVL[lv].m*mktM;bl.textContent=bal.toFixed(4)}
 function nextLvl(){
   const L=LVL[lv];if(lv>=LVL.length-1||bestG<L.maxG||bal<L.cost)return;
   lv++;bal=.05*LVL[lv].m;ms=2;oc=100;or.value=100;ov.textContent="100%";sl=[{g:0,t:30},{g:null,t:25}];U.forEach(u=>u[3]=0);
-  sav();syncAll(0);ru();rf();tip("Новый уровень: "+LVL[lv].n+"!","#f59e0b");
-}
+  sav();syncAll(0);ru();rf();tip("Новый уровень: "+LVL[lv].n+"!","#
+}                   
 function ads(){if(ms<8&&bal>=scost()){bal-=scost();ms++;sl.push({g:null,t:25});sav();ru();rf()}}
 function byg(i){if(i>LVL[lv].maxG)return tip("Открой новый уровень!");if(bal<G[i][3])return;let k=sl.findIndex(s=>s.g===null);if(k<0){let m=0;sl.forEach((s,j)=>{if(s.g<sl[m].g)m=j});if(sl[m].g>=i)return tip("Купи слот!");k=m}bal-=G[i][3];sl[k]={g:i,t:35};if(i>bestG)bestG=i;sav();ru();rf()}
 function byu(i){if(!U[i][3]&&bal>=U[i][1]){bal-=U[i][1];U[i][3]=1;sav();ru()}}
@@ -102,3 +116,4 @@ function loop(){const dl=document.getElementById("dl");if(dl&&db.length){dl.inne
 window.addEventListener("pagehide",()=>{sav();syncAll(0)});
 const cur=localStorage.getItem("cf_cur");if(cur&&localStorage.getItem("cf_"+cur)){upk(JSON.parse(localStorage.getItem("cf_"+cur)));enter()}else{ru();rf()}loop();
 </script></body></html>
+                       
