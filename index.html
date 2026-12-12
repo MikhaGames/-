@@ -51,4 +51,50 @@ const st=n=>[0,1,2].forEach(i=>{document.querySelectorAll(".tab")[i].classList.t
 const cool=()=>12+U.reduce((a,u)=>a+(u[3]?u[2]:0),0),scost=()=>+(0.15*Math.pow(3.2,ms-2)).toFixed(3);
 const pk=()=>({u:usr,p:pwd,b:+bal.toFixed(4),m:ms,o:oc,l:lv,bg:bestG,s:sl,up:U.map(u=>u[3]),pr:usedP,ts:Date.now()});
 const upk=d=>{usr=d.u;pwd=d.p||"";bal=d.b;ms=d.m;oc=d.o;lv=Math.min(LVL.length-1,d.l||0);bestG=d.bg||0;sl=(d.s||[]).map(x=>({g:x.g,t:x.t,br:x.br||0}));usedP=d.pr||[];U.forEach((u,i)=>u[3]=(d.up&&d.up[i])?1:0);document.getElementById("or").value=oc;document.getElementById("ov").textContent=oc+"%"};
-const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",usr.toLowerCase())}};
+const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",function calcOffline(ts){
+  if(!ts)return;
+  const sec=Math.min(43200,Math.floor((Date.now()-ts)/1000));
+  if(sec<30)return;
+  let rate=0;const rm=LVL[lv].m*(U[6][3]?1.4:1);
+  sl.forEach(s=>{if(s.g!==null&&!s.br&&G[s.g])rate+=G[s.g][1]*rm*.4});
+  const earned=+(rate*sec).toFixed(4);
+  if(earned>0){bal+=earned;sav();setTimeout(()=>tip(`💤 Оффлайн-доход за ${Math.floor(sec/60)} мин: +${earned} BTC!`,"#10b981"),600)}
+}
+function enter(m,ts){document.getElementById("al").textContent="👤 "+usr;document.getElementById("au").style.display="none";document.getElementById("exb").style.display="block";ru();rf();calcOffline(ts);syncAll(0);if(m)tip(m,"#10b981")}
+async function getCloud(){try{let r=await fetch(API+"?t="+Date.now(),{redirect:"follow"});if(!r.ok)return null;let d=await r.json();return(d&&typeof d==="object")?d:{}}catch(e){return null}}
+function auth(reg){
+  const n=document.getElementById("un").value.trim(),p=document.getElementById("up").value.trim();
+  if(!n||!p)return tip("Введи ник и пароль!");
+  const k=n.toLowerCase(),loc=localStorage.getItem("cf_"+k),rec=loc?JSON.parse(loc):null;
+  if(reg){
+    if(rec)return tip("Ник занят! Нажми «Войти»");
+    usr=n;pwd=p;bal=.05;ms=2;oc=100;lv=0;bestG=0;sl=[{g:0,t:30,br:0},{g:null,t:25,br:0}];usedP=[];U.forEach(u=>u[3]=0);
+    sav();enter("Создан: "+n,0);
+  }else{
+    if(rec){if(rec.p&&rec.p!==p)return tip("Неверный пароль!");upk(rec);sav();enter("Привет, "+usr+"!",rec.ts);}
+    else{tip("Ищем в Google Таблице...","#3b82f6");getCloud().then(cl=>{const cr=cl&&cl[k];if(!cr)return tip("Не найден! Нажми «Регистрация»");if(cr.p&&cr.p!==p)return tip("Неверный пароль!");upk(cr);sav();enter("Загружен: "+usr,cr.ts)})}
+  }
+}
+function usePromo(){
+  const inp=document.getElementById("prmIn"),code=inp.value.trim().toUpperCase();
+  if(!code)return tip("Введи промокод!");
+  if(!PROMOS[code])return tip("Неверный промокод!");
+  if(usedP.includes(code))return tip("Ты уже активировал этот код!");
+  usedP.push(code);bal+=PROMOS[code];inp.value="";sav();syncAll(0);ru();tip(`Промокод ${code}: +${PROMOS[code]} BTC!`,"#10b981");
+}
+function out(){sav();syncAll(0);usr=null;localStorage.removeItem("cf_cur");document.getElementById("exb").style.display="none";document.getElementById("al").textContent="Акк";document.getElementById("icp").value="";tip("Выход выполнен","#3b82f6")}
+function oac(){if(usr){document.getElementById("icp").value=btoa(unescape(encodeURIComponent(JSON.stringify(pk()))));document.getElementById("un").value=usr;document.getElementById("up").value=pwd}document.getElementById("au").style.display="flex"}
+function imp(){try{const raw=document.getElementById("icp").value.trim();if(!raw)return tip("Вставь код переноса!");const d=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!d.u)throw 0;upk(d);sav();enter("Восстановлено: "+usr,0)}catch(e){tip("Неверный код переноса!")}}
+async function syncAll(show){
+  const ldl=document.getElementById("ldl");
+  if(usr){try{await fetch(API,{method:"POST",mode:"no-cors",body:JSON.stringify({key:usr.toLowerCase(),val:pk()})})}catch(e){}}
+  if(show){
+    let pl=await getCloud();
+    if(!pl){ldl.innerHTML="<div style='color:#f87171;font-size:12px'>Нет связи с Google Таблицей!</div>";return}
+    const arr=Object.values(pl).filter(x=>x&&x.u).sort((a,b)=>(b.l-a.l)||(b.b-a.b)).slice(0,25);
+    ldl.innerHTML=arr.length?arr.map((x,i)=>`<div class="lrow" style="${x.u===usr?'border-color:#fbbf24':''}"><span><b>#${i+1}</b> ${x.u} <small style="color:#94a3b8">(Ур.${(x.l||0)+1})</small></span><b style="color:#fbbf24">${x.b} BTC</b></div>`).join(""):"Пока никого нет";
+  }
+}
+function openTop(){document.getElementById("ldm").style.display="flex";document.getElementById("ldl").textContent="Загрузка...";syncAll(1)}
+function tapMine(){bal+=.0015*LVL[lv].m*mktM;document.getElementById("bl").textContent=bal.toFixed(4)}
+function nextLvl(){const L=LVL[lv];if(lv>=LVL.length-1||bestG<L.maxG||bal<L.cost)return;lv++;bal=.05*LVL[lv].m;ms=2;oc=100;document.getElementById("or").value=100;document.getElementById("ov").textContent="100%";sl=[{g:0,t:30,br:0},{g:null,t:25,br:0}];U.forEach(u=>u[3]=0);sav();syncAll(0);ru();rf();tip("Новый уровень: "+LVL[lv].n+"!","#f59e0b")}
