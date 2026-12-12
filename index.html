@@ -27,7 +27,7 @@ input,textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #475569
 <div class="tabs"><div class="tab a" onclick="st(0)">Карты</div><div class="tab" onclick="st(1)">Карьера и Разгон</div><div class="tab" onclick="st(2)">Охлад и Моды</div></div>
 <div class="box" id="b0"><div class="grid" id="gl"></div></div>
 <div class="box" id="b1" style="display:none"><div class="card" style="margin-bottom:8px;border:1px solid #38bdf8"><div id="stDesc" style="font-weight:700;color:#38bdf8">Этап 1</div><div id="stGoal" style="color:#94a3b8">Цель: открыть карту</div><button class="gd" id="lvlBtn" onclick="nextLvl()" disabled>🚀 Новый уровень</button></div><div class="card" style="margin-bottom:8px"><div>🎁 Промокод на крипту</div><div style="display:flex;gap:6px"><input id="prmIn" placeholder="Введи код..."><button class="vt" onclick="usePromo()">Ввод</button></div></div><div class="card" style="margin-bottom:8px"><div>Разгон: <b id="ov" style="color:#f87171">100%</b> (Взрыв <span id="mt">115</span>°C) • Охлад: <b id="cl">12</b>°</div><input type="range" min="50" max="400" value="100" id="or" oninput="oc=+this.value;ov.textContent=oc+'%';rf()"></div><div class="card" style="flex-direction:row;align-items:center"><div>Слоты: <b id="sc">2/8</b></div><button id="bs" onclick="ads()">+ Слот</button></div></div>
-<div class="box" id="b2" style="display:none"><div class="grid" id="ml"></div></<script>
+<div class="box" id="b2" style="display:none"><div class="grid" id="ml"></div></<<script>
 const S=String.fromCharCode(47),API="https:"+S+S+"https://google.com"+S+"macros"+S+"s"+S+"AKfycbwvYMaMZ0sIm6qsbxxMbdR8SoE2wUUN25O-WUFT_roozUn8lv8L91tQ1Iar3QyDhYCW"+S+"exec";
 const PROMOS={START:.25,MINER2026:2.5,MIKHAGAMES:15,QUATRO:250,OLIGARCH:5000};
 const LVL=[
@@ -51,7 +51,7 @@ const st=n=>[0,1,2].forEach(i=>{document.querySelectorAll(".tab")[i].classList.t
 const cool=()=>12+U.reduce((a,u)=>a+(u[3]?u[2]:0),0),scost=()=>+(0.15*Math.pow(3.2,ms-2)).toFixed(3);
 const pk=()=>({u:usr,p:pwd,b:+bal.toFixed(4),m:ms,o:oc,l:lv,bg:bestG,s:sl,up:U.map(u=>u[3]),pr:usedP,ts:Date.now()});
 const upk=d=>{usr=d.u;pwd=d.p||"";bal=d.b;ms=d.m;oc=d.o;lv=Math.min(LVL.length-1,d.l||0);bestG=d.bg||0;sl=(d.s||[]).map(x=>({g:x.g,t:x.t,br:x.br||0}));usedP=d.pr||[];U.forEach((u,i)=>u[3]=(d.up&&d.up[i])?1:0);document.getElementById("or").value=oc;document.getElementById("ov").textContent=oc+"%"};
-const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",function calcOffline(ts){
+const sav=()=>{if(usr){localStorage.setItem("cf_"+usr.toLowerCase(),JSON.stringify(pk()));localStorage.setItem("cf_cur",usr.toLowerCase())}};
   if(!ts)return;
   const sec=Math.min(43200,Math.floor((Date.now()-ts)/1000));
   if(sec<30)return;
